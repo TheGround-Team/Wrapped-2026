@@ -1,0 +1,58 @@
+/* Trading card, shared by slides 08-12. Card box 600 x 840, Spotify-style silhouette:
+   big rounded top corner, a spine strip on one side that steps in with an S-curve.
+   .holo is kept for the pack slide (07). */
+.holo { background: linear-gradient(125deg, #bff1ff 0%, #e4d6ff 18%, #fff3c4 34%, #c2ffe6 50%, #ffd3f1 66%, #c9e8ff 82%, #bff1ff 100%); background-size: 320% 320%; }
+.card { position: absolute; left: 0; top: 0; width: 600px; height: 840px; transform-style: preserve-3d; }
+.card .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; filter: drop-shadow(0 34px 50px rgba(8, 4, 30, 0.55)); }
+.card .back { transform: rotateY(180deg); }
+.card .clip { position: absolute; inset: 0; background: #14121c; }
+.card .part { position: absolute; inset: 0; overflow: hidden; color: #fff; font-family: "Archivo", sans-serif; }
+
+/* hologram layers (pokemon-card style): rainbow foil + glitter + glare, all driven by --mx/--my */
+.card .foil { position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255,119,115) 5%, rgb(255,237,95) 10%, rgb(168,255,95) 15%, rgb(131,255,247) 20%, rgb(120,148,255) 25%, rgb(216,117,255) 30%, rgb(255,119,115) 35%),
+    repeating-linear-gradient(133deg, #0e152e 0%, hsl(180,10%,60%) 3.8%, hsl(180,29%,66%) 4.5%, hsl(180,10%,60%) 5.2%, #0e152e 10%, #0e152e 12%),
+    radial-gradient(farthest-corner circle at var(--mx) var(--my), rgba(0,0,0,.1) 12%, rgba(0,0,0,.15) 20%, rgba(0,0,0,.25) 120%);
+  background-blend-mode: screen, hue, hard-light;
+  background-size: 500% 500%, 300% 300%, 200% 200%;
+  background-position: 0% var(--py), var(--px) var(--py), var(--px) var(--py);
+  filter: brightness(.85) contrast(2.4) saturate(.75);
+  mix-blend-mode: color-dodge; opacity: var(--foil, .38);
+  -webkit-mask-image: linear-gradient(115deg, transparent 0%, rgba(0,0,0,.25) 30%, #000 46%, #000 54%, rgba(0,0,0,.25) 70%, transparent 100%); -webkit-mask-size: 300% 100%; -webkit-mask-repeat: no-repeat; -webkit-mask-position: var(--mpos, 50%) 0; }
+.card canvas.glitter { position: absolute; left: 0; top: 0; width: 600px; height: 840px; pointer-events: none; mix-blend-mode: screen; opacity: var(--glit, .5); }
+.card .glare { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(farthest-corner circle at var(--mx) var(--my), rgba(255,255,255,.75) 6%, rgba(255,255,255,.35) 22%, rgba(0,0,0,.35) 90%);
+  mix-blend-mode: overlay; opacity: .55; }
+
+/* front */
+.card .photo { position: absolute; left: 34px; top: 34px; width: 392px; height: 392px; border-radius: 50%; padding: 9px; background: linear-gradient(140deg, rgba(255,255,255,.85), rgba(255,255,255,.25)); }
+.card .photo i { display: block; width: 100%; height: 100%; border-radius: 50%; background-position: center; background-repeat: no-repeat; }
+.card .name { position: absolute; left: 38px; right: 90px; top: 452px; white-space: nowrap; font-stretch: 62%; font-weight: 900; font-size: 96px; line-height: .9; letter-spacing: -.01em; }
+.card .rule { position: absolute; left: 38px; right: 100px; height: 2px; background: rgba(255,255,255,.55); }
+.card .stats { position: absolute; left: 38px; right: 100px; bottom: 40px; display: flex; gap: 46px; }
+.card .stat b { display: block; font-weight: 800; font-size: 15px; letter-spacing: .12em; opacity: .85; }
+.card .stat span { display: block; margin-top: 8px; font-stretch: 75%; font-weight: 800; font-size: 50px; line-height: 1; }
+
+/* spine */
+.card .spine-in { position: absolute; top: 0; bottom: 0; width: 80px; color: #12101c; font-family: "Archivo", sans-serif; }
+.card .sp-brand, .card .sp-rank, .card .sp-num { position: absolute; left: 50%; white-space: nowrap; transform: translate(-50%, -50%) rotate(90deg); }
+.card .sp-brand { top: 215px; font-stretch: 62%; font-weight: 900; font-size: 36px; letter-spacing: .01em; }
+.card .sp-rank { left: 60%; top: 600px; font-weight: 800; font-size: 14px; letter-spacing: .14em; }
+.card .sp-num { left: 60%; top: 790px; font-stretch: 75%; font-weight: 900; font-size: 22px; }
+.card .sp-dot { position: absolute; left: 50%; top: 36px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: #12101c; }
+
+/* back */
+.card .bk-name { position: absolute; left: 100px; right: 40px; top: 52px; white-space: nowrap; font-stretch: 62%; font-weight: 900; font-size: 80px; line-height: .9; }
+.card .bk-sig { position: absolute; left: 100px; right: 40px; font-weight: 600; font-size: 24px; opacity: .9; }
+.card .radar { position: absolute; left: 112px; width: 460px; height: 380px; overflow: visible; }
+.card .radar text { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 17px; fill: rgba(255,255,255,.92); letter-spacing: .1em; }
+.card .radar text.v { font-stretch: 75%; font-weight: 900; font-size: 26px; fill: #fff; letter-spacing: 0; }
+.card .bk-top { position: absolute; left: 100px; right: 40px; bottom: 40px; display: flex; gap: 20px; align-items: center; }
+.card .bk-top i { flex: none; width: 92px; height: 115px; border-radius: 6px; background-size: cover; background-position: center; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+.card .bk-top b { display: block; font-weight: 800; font-size: 14px; letter-spacing: .14em; opacity: .85; }
+.card .bk-top span { display: block; margin-top: 6px; font-stretch: 75%; font-weight: 800; font-size: 30px; line-height: 1.05; }
+
+/* the thin stack of cards peeking out behind */
+.stackl { position: absolute; left: 0; top: 0; width: 600px; height: 840px; }
+.card .spine-in.bk .sp-rank, .card .spine-in.bk .sp-num { left: 40%; }

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <script src="assets/js/recap.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="assets/js/bg.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/Archivo.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1350px; overflow: hidden; background: #1b1b1b; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #1b1b1b; font-family: "Archivo", sans-serif; color: #ff8f7c; }
+      #field { position: absolute; inset: 0; }
+      #q { position: absolute; left: 0; right: 0; top: 600px; text-align: center; }
+      #q-h { display: block; font-stretch: 125%; font-weight: 800; font-size: 58px; line-height: 1.08; letter-spacing: -0.02em; }
+      #q-s { display: block; margin-top: 24px; font-weight: 500; font-size: 28px; color: #d9766a; }
+      #list { position: absolute; left: 110px; right: 110px; top: 300px; }
+      #list-h { text-align: center; font-stretch: 112%; font-weight: 700; font-size: 34px; margin-bottom: 34px; color: #ff8f7c; }
+      .row { display: flex; align-items: baseline; gap: 26px; padding: 26px 6px; border-top: 2px solid rgba(255,143,124,0.25); }
+      .row:last-child { border-bottom: 2px solid rgba(255,143,124,0.25); }
+      .row .i { width: 30px; font-weight: 600; font-size: 28px; color: #d9766a; }
+      .row .t { font-stretch: 112%; font-weight: 800; font-size: 50px; line-height: 1.05; letter-spacing: -0.01em; color: #ffb3a6; }
+      .row .t b { font-weight: 900; color: #ff8f7c; }
+      .row.first .t { font-size: 66px; }
+      .row .sub { display: block; margin-top: 8px; font-stretch: 100%; font-weight: 500; font-size: 22px; letter-spacing: 0; color: #c9796d; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="7" data-width="1080" data-height="1350">
+      <canvas id="field" class="clip" data-start="0" data-duration="7" data-track-index="0" width="1080" height="1350" data-layout-ignore></canvas>
+      <div id="q" class="clip" data-start="0" data-duration="2.3" data-track-index="1">
+        <span id="q-h"></span>
+        <span id="q-s"></span>
+      </div>
+      <div id="list" class="clip" data-start="2.15" data-duration="4.85" data-track-index="2">
+        <div id="list-h"></div>
+        <div class="row first" id="r1"></div>
+        <div class="row" id="r2"></div>
+        <div class="row" id="r3"></div>
+        <div class="row" id="r4"></div>
+        <div class="row" id="r5"></div>
+      </div>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id); const setH = (id, h) => { const e = $(id); if (e) e.innerHTML = h; };
+      const C = RECAP.statList;
+      setH("q-h", C.intro); setH("q-s", C.introSub); setH("list-h", C.head);
+      C.rows.slice(0, 5).forEach((r, i) => setH("r" + (i + 1), `<span class="i">${i + 1}</span><span class="t"><b>${r.big}</b>${/^[,.]/.test(r.text) ? "" : " "}${r.text}${r.sub ? `<span class="sub">${r.sub}</span>` : ""}</span>`));
+      const DUR = 7;
+      const bg = BG.create(document.getElementById("field"));
+      function renderAt(time) {
+        const t = Math.min(DUR, Math.max(0, time));
+        bg.render(t, { modeA: 2, amp: ss(0, 0.5, t) * (1 - 0.35 * ss(2.0, 2.6, t)), lift: 140 * ss(2.0, 2.8, t) });
+      }
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: "none", onUpdate: () => renderAt(clock.t) }, 0);
+      tl.fromTo("#q-h", { opacity: 0, y: 18, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 0.25);
+      tl.fromTo("#q-s", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
+      tl.to("#q", { opacity: 0, filter: "blur(10px)", duration: 0.25, ease: "power2.in" }, 1.95);
+      tl.fromTo("#list-h", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 2.2);
+      ["#r1", "#r2", "#r3", "#r4", "#r5"].forEach((r, i) =>
+        tl.fromTo(r, { opacity: 0, y: 26, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "expo.out" }, 2.45 + i * 0.28));
+      renderAt(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

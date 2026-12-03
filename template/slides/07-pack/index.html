@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <script src="assets/js/recap.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="assets/js/bg.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/Archivo.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1350px; overflow: hidden; background: #1b1b1b; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #1b1b1b; font-family: "Archivo", sans-serif; }
+      #field { position: absolute; inset: 0; }
+      #q { position: absolute; left: 0; right: 0; top: 600px; text-align: center; }
+      #q-h { display: block; font-stretch: 125%; font-weight: 800; font-size: 58px; line-height: 1.08; letter-spacing: -0.02em; color: #b9adff; }
+      #q-s { display: block; margin-top: 24px; font-weight: 500; font-size: 28px; color: #8f86c9; }
+      #hint { position: absolute; left: 0; right: 0; top: 1060px; text-align: center; font-weight: 500; font-size: 26px; line-height: 1.45; color: #d7d2ff; }
+      /* 2D pack (used when no Blender sequence is composited over this slide) */
+      #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; perspective: 1800px; }
+      #pack { position: absolute; left: 250px; top: 170px; width: 580px; height: 840px; transform-style: preserve-3d; }
+      .part { position: absolute; left: 0; right: 0; overflow: hidden; background-size: 580px 840px; background-repeat: no-repeat; }
+      #body { top: 75px; bottom: 0; background-position: 0 -75px; border-radius: 3px 3px 16px 16px; box-shadow: 0 50px 110px rgba(8, 4, 36, .65); }
+      #strip { top: 0; height: 75px; background-position: 0 0; border-radius: 14px 14px 2px 2px; transform-origin: 100% 100%; }
+      .foil { position: absolute; inset: 0; background: linear-gradient(125deg, #bff1ff 0%, #e4d6ff 18%, #fff3c4 34%, #c2ffe6 50%, #ffd3f1 66%, #c9e8ff 82%, #bff1ff 100%); background-size: 320% 320%; }
+      .print { position: absolute; inset: 0; background-size: 580px 840px; background-repeat: no-repeat; }
+      #body .print { background-position: 0 -75px; }
+      .rainbow { position: absolute; inset: 0; mix-blend-mode: color-dodge; opacity: .35; background: linear-gradient(110deg, transparent 20%, #ff8ad8 32%, #8affea 42%, #fff38a 52%, #a58aff 62%, transparent 75%); background-size: 260% 100%; }
+      .glare { position: absolute; inset: 0; mix-blend-mode: soft-light; background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.85) 48%, rgba(255,255,255,0) 61%); background-size: 300% 100%; }
+      .crimp { position: absolute; left: 0; right: 0; height: 16px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 6px, rgba(40,30,90,.18) 6px 9px); }
+      #glow { position: absolute; left: 250px; top: 150px; width: 580px; height: 190px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(210,200,255,.55) 45%, rgba(160,140,255,0)); filter: blur(12px); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6.5" data-width="1080" data-height="1350">
+      <canvas id="field" class="clip" data-start="0" data-duration="6.5" data-track-index="0" width="1080" height="1350" data-layout-ignore></canvas>
+      <div id="q" class="clip" data-start="0" data-duration="2.3" data-track-index="1"><span id="q-h"></span><span id="q-s"></span></div>
+      <div id="stage" class="clip" data-start="1.9" data-duration="4.6" data-track-index="2" data-layout-ignore>
+        <div id="glow"></div>
+        <div id="pack">
+          <div id="body" class="part"><div class="foil"></div><div class="print"></div><div class="rainbow"></div><div class="glare"></div><div class="crimp" style="bottom:14px"></div></div>
+          <div id="strip" class="part"><div class="foil"></div><div class="print"></div><div class="rainbow"></div><div class="glare"></div><div class="crimp" style="top:10px"></div></div>
+        </div>
+      </div>
+      <div id="hint" class="clip" data-start="2.6" data-duration="3.9" data-track-index="4"></div>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id); const setH = (id, h) => { const e = $(id); if (e) e.innerHTML = h; };
+      const C = RECAP.pack;
+      setH("q-h", C.intro); setH("q-s", C.introSub); setH("hint", C.hint || "");
+      // pack artwork: build/pack/print.png rendered from print.html by apply-content.py (copied to assets/img/pack-print.png)
+      document.querySelectorAll(".print").forEach((e) => (e.style.backgroundImage = "url(assets/img/pack-print.png)"));
+      const BLENDER = C.mode === "blender";          // the Blender sequence is composited on top: hide the 2D pack
+      if (BLENDER) $("stage").style.display = "none";
+      const DUR = 6.5;
+      const bg = BG.create($("field"));
+      const lerp = (a, b, k) => a + (b - a) * k;
+      // same beats as the Blender pack: rise 2.05-2.85, wobble (crinkles 2.9 / 3.65 / 4.35), tear 4.62-4.8, strip flies 4.75-5.35
+      function renderAt(time) {
+        const t = Math.min(DUR, Math.max(0, time));
+        bg.render(t, { modeA: 4, amp: ss(0, 0.6, t) * (0.55 + 0.45 * ss(1.9, 2.6, t)) });
+        if (BLENDER) return;
+        const k = 1 - Math.pow(1 - ss(2.05, 2.85, t), 3), wob = ss(2.75, 3.1, t);
+        const rip = ss(4.6, 4.78, t) - ss(4.78, 5.0, t);
+        const y = lerp(1300, 0, k) + 14 * Math.sin(t * 1.6) * wob + 40 * rip;
+        const rx = lerp(-28, 0, k) + 5 * Math.sin(t * 1.3) * wob, ry = lerp(10, 0, k) + 9 * Math.sin(t * 1.05 + 0.4) * wob, rz = lerp(-14, 0, k) + 4 * Math.sin(t * 0.9) * wob;
+        $("pack").style.transform = `translateY(${y}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+        const tr = ss(4.62, 4.8, t), fly = ss(4.75, 5.35, t);
+        $("strip").style.transform = `translate(${260 * fly}px, ${-420 * Math.pow(fly, 1.4)}px) rotateZ(${-38 * tr - 40 * fly}deg)`;
+        $("strip").style.opacity = String(1 - ss(5.1, 5.35, t));
+        const sweep = (t * 22) % 300;
+        document.querySelectorAll(".glare").forEach((e) => (e.style.backgroundPosition = `${300 - sweep}% 0`));
+        document.querySelectorAll(".rainbow").forEach((e) => (e.style.backgroundPosition = `${(ry * 4 + t * 12) % 260}% 0`));
+        document.querySelectorAll(".foil").forEach((e) => (e.style.backgroundPosition = `${50 + ry * 2}% ${50 + rx * 2}%`));
+        const on = ss(4.7, 5.0, t);
+        $("glow").style.opacity = String(on * (0.85 + 0.15 * Math.sin(t * 3)));
+        $("glow").style.transform = `translateY(${y}px) scale(${0.8 + 0.25 * on})`;
+      }
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: "none", onUpdate: () => renderAt(clock.t) }, 0);
+      tl.fromTo("#q-h", { opacity: 0, y: 18, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 0.25);
+      tl.fromTo("#q-s", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
+      tl.to("#q", { opacity: 0, filter: "blur(10px)", duration: 0.25, ease: "power2.in" }, 1.95);
+      tl.fromTo("#hint", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4 }, 2.7);
+      tl.to("#hint", { opacity: 0, duration: 0.3 }, 4.6);
+      renderAt(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

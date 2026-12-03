@@ -1,0 +1,127 @@
+{
+  "_about": "Worked example for a made-up indie bookshop. Copy to recap.json, then replace every value with your own theme. Text fields take <br> and <b>. Image paths are relative to a slide folder (assets/img/...): put the files in the project's assets/img/. Missing images get a labelled placeholder so you can render before the real ones arrive.",
+
+  "meta": { "name": "Paper Lantern Books", "year": 2026, "window": "1 Jan to 31 Dec 2026", "hint": "Swipe" },
+
+  "cover": {
+    "headline": "Buckle up, bookworms",
+    "badge": { "text": "Paper<br>Lantern", "image": null }
+  },
+
+  "heroCount": {
+    "steps": [212, 480, 790, 1104, 1390, 1720, 2075, 2460, 2810, 3190, 3600, 4021],
+    "caption": "books found a new home.",
+    "sub": "One every two hours we were open.",
+    "pin": { "lon": -9.14, "lat": 38.72 }
+  },
+
+  "wordCount": {
+    "intro": "You joined the<br>reading club",
+    "introSub": "We kept count.",
+    "total": 1288,
+    "words": ["Nice", "Not bad", "Big year", "Woah"],
+    "label": "new club members"
+  },
+
+  "growth": {
+    "question": "One shelf or two?",
+    "questionSub": "Let's find out.",
+    "head": "We made some room",
+    "from": 3,
+    "to": 14,
+    "sub": "From <b>3</b> to <b>14</b> book clubs<br>meeting in the back room."
+  },
+
+  "statList": {
+    "intro": "You turned up for<br>96 evenings",
+    "introSub": "Your bookmarks must be tired.",
+    "head": "Our year in numbers",
+    "rows": [
+      { "big": "96", "text": "events", "sub": "readings, launches and swaps" },
+      { "big": "2,140", "text": "seats filled" },
+      { "big": "38", "text": "author visits" },
+      { "big": "Thursday", "text": ", our big night" },
+      { "big": "4 Jan", "text": ", where it started" }
+    ]
+  },
+
+  "topFive": {
+    "intro": "4,021 books<br>left the shop",
+    "introSub": "But one outsold them all.<br>Cue the countdown.",
+    "head": "Our best sellers",
+    "items": [
+      { "title": "The Lighthouse Year", "sub": "Fiction · 212 copies", "img": "assets/img/top1.jpg" },
+      { "title": "Small Kitchen, Big Table", "sub": "Food · 164 copies", "img": "assets/img/top2.jpg" },
+      { "title": "A Field Guide to Tides", "sub": "Nature · 131 copies", "img": "assets/img/top3.jpg" },
+      { "title": "Quiet Streets", "sub": "Photography · 97 copies", "img": "assets/img/top4.jpg" },
+      { "title": "Night Bus Poems", "sub": "Poetry · 88 copies", "img": "assets/img/top5.jpg" }
+    ],
+    "wall": []
+  },
+
+  "pack": {
+    "intro": "You read with<br>14 book clubs",
+    "introSub": "Our top five are sealed inside.",
+    "hint": "Swipe to rip open<br>*crinkle crinkle*",
+    "mode": "2d",
+    "print": {
+      "title": "Our<br>Top 5<br>Clubs",
+      "count": "5 CARDS INSIDE<br>14 BOOK CLUBS",
+      "side": "2026 AT PAPER LANTERN",
+      "foot": "TRADING CARD PACK",
+      "number": "#1-5"
+    }
+  },
+
+  "cards": {
+    "brand": "2026 PAPER LANTERN",
+    "rankLabel": "TOP BOOK CLUB",
+    "axesNames": ["Pages", "Crowd", "Debate", "Streak", "Snacks"],
+    "statLabels": ["RATING", "MEMBERS", "MEETS"],
+    "topLabel": "TOP PICK",
+    "items": [
+      { "rank": 5, "label": "#5", "sub": "Never skipped a month", "name": "Slow<br>Readers", "logo": "assets/img/club5.png",
+        "ovr": 74, "stats": [74, 41, 12], "axes": [6, 7, 7.5, 10, 8], "sig": "Twelve months, twelve meets",
+        "topName": "Quiet Streets", "topImg": "assets/img/top4.jpg" },
+      { "rank": 4, "label": "#4", "sub": "The loudest debates in the shop", "name": "Crime<br>Time", "logo": "assets/img/club4.png",
+        "ovr": 79, "stats": [79, 56, 11], "axes": [7, 7.5, 10, 8, 7], "sig": "Nobody agreed. Ever.",
+        "topName": "The Lighthouse Year", "topImg": "assets/img/top1.jpg" },
+      { "rank": 3, "label": "#3", "sub": "Brought the most first-timers", "name": "Poetry<br>Night", "logo": "assets/img/club3.png",
+        "ovr": 84, "stats": [84, 73, 10], "axes": [7, 9, 8, 8, 9], "sig": "31 first-timers",
+        "topName": "Night Bus Poems", "topImg": "assets/img/top5.jpg" },
+      { "rank": 2, "label": "#2", "sub": "Sold out every single meet", "name": "Cook<br>the Book", "logo": "assets/img/club2.png",
+        "ovr": 91, "stats": [91, 88, 9], "axes": [8, 9.5, 8, 9, 10], "sig": "9 meets, 9 sell-outs",
+        "topName": "Small Kitchen,<br>Big Table", "topImg": "assets/img/top2.jpg" },
+      { "rank": 1, "label": "Our top book club", "sub": "1,120 pages a member,<br>the most this year", "name": "Tide<br>Turners", "logo": "assets/img/club1.png",
+        "ovr": 99, "stats": [99, 132, 14], "axes": [10, 10, 9.5, 10, 9.5], "sig": "1,120 pages each. Unreal.",
+        "topName": "A Field Guide<br>to Tides", "topImg": "assets/img/top3.jpg" }
+    ]
+  },
+
+  "closing": {
+    "intro": "Don't freak out, but<br>you found us online",
+    "introSub": "Digitally speaking.",
+    "head": "paperlantern.example this year",
+    "stats": [
+      { "n": 48210, "label": "visitors", "sub": "people who found us" },
+      { "n": 131400, "label": "page views", "sub": "a lot of browsing" },
+      { "n": 61022, "label": "visits", "sub": "and they kept coming back" },
+      { "n": 2310, "label": "online orders", "sub": "shipped in brown paper" }
+    ],
+    "pin": { "lon": -9.14, "lat": 38.72 }
+  },
+
+  "cta": {
+    "intro": "You and Paper Lantern<br>had chemistry",
+    "introSub": "So, what's next?",
+    "kicker": "Your next chapter",
+    "headline": "See you between<br>the shelves in 2027",
+    "body": "New clubs, new readings and new arrivals every week. <b>Your next favourite book is waiting.</b>",
+    "url": "paperlantern.example",
+    "logo": null,
+    "logoText": "Paper Lantern",
+    "props": ["assets/img/prop1.png", "assets/img/prop2.png", "assets/img/prop3.png", "assets/img/prop4.png", "assets/img/prop5.png"],
+    "object": "assets/img/hero-object.png",
+    "mode": "2d"
+  }
+}

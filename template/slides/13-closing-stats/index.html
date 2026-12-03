@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <script src="assets/js/recap.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="assets/js/d3-array.min.js"></script>
+    <script src="assets/js/d3-geo.min.js"></script>
+    <script src="assets/js/topojson-client.min.js"></script>
+    <script src="assets/js/land-50m.js"></script>
+    <script src="assets/js/bg.js"></script>
+    <script src="assets/js/globe.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/Archivo.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1350px; overflow: hidden; background: #1b1b1b; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #1b1b1b; font-family: "Archivo", sans-serif; }
+      #field { position: absolute; inset: 0; }
+      #globe { position: absolute; left: 170px; top: 400px; width: 740px; height: 740px; border-radius: 50%; }
+      #ring { position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 5px solid #c9ec7a; box-shadow: 0 0 30px rgba(201,236,122,0.6); }
+      #q { position: absolute; left: 0; right: 0; top: 140px; text-align: center; }
+      #q-h { display: block; font-stretch: 125%; font-weight: 800; font-size: 54px; line-height: 1.08; letter-spacing: -0.02em; color: #ffb6cf; }
+      #q-s { display: block; margin-top: 20px; font-weight: 500; font-size: 28px; color: #c8a6c0; }
+      #stats { position: absolute; left: 110px; right: 80px; top: 300px; }
+      #stats-h { text-align: center; font-stretch: 112%; font-weight: 700; font-size: 34px; color: #ffb6cf; margin-bottom: 50px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px 40px; }
+      .st b { display: block; font-stretch: 125%; font-weight: 900; font-size: 78px; line-height: 1; letter-spacing: -0.03em; color: #9fe6f2; font-variant-numeric: tabular-nums; }
+      .st span { display: block; margin-top: 12px; font-weight: 600; font-size: 30px; color: #f1e6ff; }
+      .st i { display: block; margin-top: 6px; font-style: normal; font-weight: 500; font-size: 22px; color: #a69ab8; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="7.5" data-width="1080" data-height="1350">
+      <canvas id="field" class="clip" data-start="0" data-duration="7.5" data-track-index="0" width="1080" height="1350" data-layout-ignore></canvas>
+      <canvas id="globe" class="clip" data-start="0" data-duration="3.4" data-track-index="1" width="740" height="740" data-layout-ignore></canvas>
+      <div id="ring" class="clip" data-start="1.8" data-duration="1.6" data-track-index="2" data-layout-ignore></div>
+      <div id="q" class="clip" data-start="0" data-duration="3.3" data-track-index="3">
+        <span id="q-h"></span>
+        <span id="q-s"></span>
+      </div>
+      <div id="stats" class="clip" data-start="3.25" data-duration="4.25" data-track-index="4">
+        <div id="stats-h"></div>
+        <div class="grid">
+          <div class="st" id="s1"></div>
+          <div class="st" id="s2"></div>
+          <div class="st" id="s3"></div>
+          <div class="st" id="s4"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id); const setH = (id, h) => { const e = $(id); if (e) e.innerHTML = h; };
+      const C = RECAP.closing;
+      setH("q-h", C.intro); setH("q-s", C.introSub); setH("stats-h", C.head);
+      C.stats.slice(0, 4).forEach((st, i) => setH("s" + (i + 1), `<b data-n="${st.n}">0</b><span>${st.label}</span><i>${st.sub || ""}</i>`));
+      const PIN = C.pin || { lon: 0, lat: 20 };
+      const DUR = 7.5;
+      const bg = BG.create(document.getElementById("field"));
+      const globe = Globe.create(document.getElementById("globe"), { ramp: "twin", landMul: 0.75 });
+      const ring = document.getElementById("ring");
+      const nums = [...document.querySelectorAll(".st b")];
+      const fmt = (n) => n.toLocaleString("en-US");
+      function renderAt(time) {
+        const t = Math.min(DUR, Math.max(0, time));
+        bg.render(t, { modeA: 0, amp: 0.45 * ss(0, 0.6, t) + 0.35 * ss(3.1, 3.6, t), dead: 470, sigma: 0.3 });
+        const u = ss(0, 2.0, t), z = ss(1.2, 2.6, t);
+        const lon = PIN.lon - 134 + 134 * (1 - Math.pow(1 - u, 3)), lat = PIN.lat * u;
+        const R = 250 + 650 * z * z;
+        globe.draw({ lon, lat, R, blur: 9 - 4 * z, rim: 0.3, pin: ss(1.6, 2.0, t), pinPulse: t });
+        const p = globe.proj([PIN.lon, PIN.lat]);
+        if (p) { ring.style.left = 170 + p[0] + "px"; ring.style.top = 400 + p[1] + "px"; }
+        nums.forEach((el, i) => {
+          const k = ss(3.6 + i * 0.18, 4.8 + i * 0.18, t);
+          el.textContent = fmt(Math.round(+el.dataset.n * (1 - Math.pow(1 - k, 3))));
+        });
+      }
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: "none", onUpdate: () => renderAt(clock.t) }, 0);
+      tl.fromTo("#globe", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0);
+      tl.fromTo("#q-h", { opacity: 0, y: 18, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 0.25);
+      tl.fromTo("#q-s", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
+      tl.fromTo("#ring", { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 1.85);
+      tl.to("#q, #globe, #ring", { opacity: 0, filter: "blur(12px)", duration: 0.3, ease: "power2.in" }, 2.95);
+      tl.fromTo("#stats-h", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35 }, 3.3);
+      ["#s1", "#s2", "#s3", "#s4"].forEach((s, i) => tl.fromTo(s, { opacity: 0, y: 24, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "expo.out" }, 3.5 + i * 0.18));
+      renderAt(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

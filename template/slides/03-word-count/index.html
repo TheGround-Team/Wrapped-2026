@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <script src="assets/js/recap.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="assets/js/bg.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/Archivo.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1350px; overflow: hidden; background: #1b1b1b; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #1b1b1b; font-family: "Archivo", sans-serif; }
+      #field { position: absolute; inset: 0; }
+      .center { position: absolute; left: 0; right: 0; text-align: center; }
+      #intro { top: 590px; }
+      #intro-h { display: block; font-stretch: 125%; font-weight: 800; font-size: 58px; line-height: 1.08; letter-spacing: -0.02em; color: #c9ec7a; }
+      #intro-s { display: block; margin-top: 26px; font-weight: 500; font-size: 28px; color: #a9c46a; }
+      #count { top: 520px; }
+      #word { display: block; font-stretch: 112%; font-weight: 700; font-size: 40px; line-height: 1; }
+      #num { display: block; margin-top: 34px; font-stretch: 125%; font-weight: 800; font-size: 176px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      #label { display: block; margin-top: 40px; font-stretch: 125%; font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -0.02em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6.5" data-width="1080" data-height="1350">
+      <canvas id="field" class="clip" data-start="0" data-duration="6.5" data-track-index="0" width="1080" height="1350" data-layout-ignore></canvas>
+      <div id="intro" class="center clip" data-start="0" data-duration="2.3" data-track-index="1">
+        <span id="intro-h"></span>
+        <span id="intro-s"></span>
+      </div>
+      <div id="count" class="center clip" data-start="2.1" data-duration="4.4" data-track-index="2">
+        <span id="word"></span>
+        <span id="num">0</span>
+        <span id="label"></span>
+      </div>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id); const setH = (id, h) => { const e = $(id); if (e) e.innerHTML = h; };
+      const C = RECAP.wordCount;
+      setH("intro-h", C.intro); setH("intro-s", C.introSub); setH("label", C.label);
+      const DUR = 6.5, TOTAL = C.total, C0 = 2.25, C1 = 5.0;
+      // word stages: threshold, word, colour (pale -> cyan -> lavender -> lime, as the reference escalates)
+      const COLS = ["#e6f6ee", "#5fe0dc", "#a497f7", "#c9ec7a"], AT = [0, 0.16, 0.42, 0.75];   // share of TOTAL where each word kicks in
+      const STAGES = C.words.map((w, i) => [Math.round(TOTAL * AT[i]), w, COLS[i]]);
+      const bg = BG.create(document.getElementById("field"));
+      const num = document.getElementById("num"), word = document.getElementById("word"), label = document.getElementById("label");
+      // count curve: quick start, long climb, settles on the total
+      const countAt = (t) => { const u = Math.min(1, Math.max(0, (t - C0) / (C1 - C0))); const e = 1 - Math.pow(1 - u, 2.4); return Math.round(TOTAL * e); };
+      let lastStage = -1;
+      function renderAt(time) {
+        const t = Math.min(DUR, Math.max(0, time));
+        const amp = 1.15 * ss(0, 0.45, t) + 0.12 * ss(2.1, 2.5, t);
+        bg.render(t, { modeA: 1, amp, lift: -80 * ss(1.9, 2.6, t) });
+        const v = countAt(t);
+        num.textContent = v.toLocaleString("en-US");
+        let s = 0; for (let i = 0; i < STAGES.length; i++) if (v >= STAGES[i][0]) s = i;
+        word.textContent = STAGES[s][1];
+        word.style.color = num.style.color = label.style.color = STAGES[s][2];
+      }
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: "none", onUpdate: () => renderAt(clock.t) }, 0);
+      tl.fromTo("#intro-h", { opacity: 0, y: 18, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 0.25);
+      tl.fromTo("#intro-s", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.75);
+      tl.to("#intro", { opacity: 0, filter: "blur(10px)", duration: 0.25, ease: "power2.in" }, 1.95);
+      tl.fromTo("#count", { opacity: 0, scale: 0.94, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out", immediateRender: false }, 2.12);
+      // small punch each time the word levels up, and a bigger one on the final number
+      const stageTimes = STAGES.slice(1).map(([th]) => { let t = C0; while (countAt(t) < th && t < C1) t += 1 / 60; return t; });
+      stageTimes.forEach((st) => tl.fromTo("#word", { scale: 1 }, { scale: 1.14, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, st));
+      tl.fromTo("#num", { scale: 1 }, { scale: 1.06, duration: 0.1, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, C1);
+      renderAt(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

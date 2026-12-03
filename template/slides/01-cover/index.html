@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <script src="assets/js/recap.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/Archivo.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: #1b1b1b; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #1b1b1b; }
+      #field { position: absolute; inset: 0; width: 1080px; height: 1350px; }
+      #logo { position: absolute; left: 340px; top: 475px; width: 400px; height: 400px; }
+      #badge { position: absolute; inset: 0; }
+      #ring { position: absolute; inset: 0; width: 400px; height: 400px; overflow: visible; }
+      #disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #c3dbd6; }
+      #sweep { position: absolute; left: -400px; top: -400px; width: 1200px; height: 1200px; background: linear-gradient(135deg, #f7b844 0%, #f7b844 40%, #b8c23c 47%, #86b83e 52%, #6f63ef 60%, #5b45e6 100%); }
+      #mark { position: absolute; left: 40px; right: 40px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #17151f; font-family: "Archivo", sans-serif; font-stretch: 112%; font-weight: 900; font-size: 64px; line-height: .95; letter-spacing: -0.02em; }
+      #mark img { max-width: 300px; max-height: 150px; }
+      #title { position: absolute; left: 0; right: 0; top: 638px; text-align: center; font-family: "Archivo", sans-serif; }
+      #title-line { display: block; font-stretch: 125%; font-weight: 800; font-size: 60px; line-height: 1; letter-spacing: -0.035em; color: #a497f7; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="3.2" data-width="1080" data-height="1350">
+      <canvas id="field" class="clip" data-start="0" data-duration="3.2" data-track-index="0" width="1080" height="1350" data-layout-ignore></canvas>
+
+      <div id="logo" class="clip" data-start="0" data-duration="2.4" data-track-index="1">
+        <div id="badge">
+          <svg id="ring" viewBox="0 0 400 400"><circle id="outline" cx="200" cy="200" r="196" fill="none" stroke="#a9a9a9" stroke-width="5" stroke-linecap="round" transform="rotate(150 200 200)"/></svg>
+          <div id="disc"><div id="sweep"></div>
+            <div id="mark"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="title" class="clip" data-start="2.25" data-duration="0.95" data-track-index="2">
+        <span id="title-line"></span>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id); const setH = (id, h) => { const e = $(id); if (e) e.innerHTML = h; };
+      const C = RECAP.cover;
+      setH("title-line", C.headline);
+      setH("mark", C.badge.image ? `<img src="${C.badge.image}" alt="">` : C.badge.text);
+      const DUR = 3.2;
+      const RING_CYCLE = 3.2;   // seconds for a band to travel one spacing outward
+      const BEAT = 0.75;
+
+      // ---------- WebGL: concentric rings radiating out of the centre, shown in top and bottom cones ----------
+      const cv = document.getElementById("field");
+      const gl = cv.getContext("webgl", { preserveDrawingBuffer: true, antialias: false });
+      const vs = `attribute vec2 a; void main(){ gl_Position = vec4(a,0.,1.); }`;
+      const fs = `
+        precision highp float;
+        uniform float uPhase, uAmp, uFrame, uT, uReach, uSoft;
+        const vec2 RES = vec2(1080.0, 1350.0);
+        const vec2 C = vec2(540.0, 675.0);
+        float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+        float vnoise(vec2 p){
+          vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
+          float a = hash(i), b = hash(i+vec2(1,0)), c = hash(i+vec2(0,1)), d = hash(i+vec2(1,1));
+          return mix(mix(a,b,u.x), mix(c,d,u.x), u.y);
+        }
+        vec3 ramp(float t){
+          vec3 c0 = vec3(27.,27.,27.)/255., c1 = vec3(48.,36.,130.)/255., c2 = vec3(104.,84.,240.)/255.,
+               c3 = vec3(84.,120.,250.)/255., c4 = vec3(70.,150.,95.)/255., c5 = vec3(140.,178.,40.)/255.,
+               c6 = vec3(186.,236.,196.)/255., c7 = vec3(236.,252.,236.)/255.;
+          t = clamp(t, 0.0, 1.0);
+          if (t < .14) return mix(c0, c1, smoothstep(0., .14, t));
+          if (t < .30) return mix(c1, c2, smoothstep(.14, .30, t));
+          if (t < .44) return mix(c2, c3, smoothstep(.30, .44, t));
+          if (t < .56) return mix(c3, c4, smoothstep(.44, .56, t));
+          if (t < .70) return mix(c4, c5, smoothstep(.56, .70, t));
+          if (t < .86) return mix(c5, c6, smoothstep(.70, .86, t));
+          return mix(c6, c7, smoothstep(.86, 1., t));
+        }
+        void main(){
+          vec2 p = vec2(gl_FragCoord.x, RES.y - gl_FragCoord.y);
+          float n = vnoise(p / 230.0 + vec2(uT * 0.25, 0.0)) - 0.5;
+          vec2 q = vec2((p.x - C.x) / 1.2, p.y - C.y) + vec2(n * 18.0, n * 14.0);
+          float d = length(q);
+          float ang = atan(abs(q.x), abs(q.y));            // 0 straight up/down, pi/2 sideways
+          float spacing = 88.0;
+          float k = (d - 330.0) / spacing;
+          float sigma = 0.36 + 0.09 * max(k, 0.0);       // fan widens towards the edges
+          float cone = exp(-pow(ang / sigma, 2.0));                  // ring index outward from the dead zone
+          float f = fract(k - uPhase) - 0.5;
+          float w = 30.0 * (1.0 + 0.10 * max(k, 0.0)) * uSoft;
+          float band = exp(-pow(f * spacing / w, 2.0));
+          float env = smoothstep(-0.5, 0.6, k) * (0.82 + 0.06 * min(k, 4.0));
+          float reach = 1.0 - smoothstep(uReach - 70.0, uReach + 30.0, d);
+          float t = band * env * cone * uAmp * reach;
+          t = pow(min(t, 1.0), 1.25);
+          vec3 col = ramp(t);
+          col += (hash(p + uFrame * 17.31) - 0.5) * (12.0 / 255.0);
+          gl_FragColor = vec4(col, 1.0);
+        }`;
+      function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+      const prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(prog); gl.useProgram(prog);
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const aLoc = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+      const U = (n) => gl.getUniformLocation(prog, n);
+      const uPhase = U("uPhase"), uAmp = U("uAmp"), uFrame = U("uFrame"), uT = U("uT"), uReach = U("uReach"), uSoft = U("uSoft");
+      gl.viewport(0, 0, 1080, 1350);
+
+      const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      // ring brightness: faint while the outline draws, pops to full as the logo fills (as in the reference)
+      // reference: arcs appear one by one from the inside out (0.13 -> 0.8s), soft and dim, then sharpen at full
+      // strength as the badge fills; once the badge leaves (2.1s) the fan settles a little dimmer
+      function ampAt(t) {
+        const up = 0.35 * ss(0.1, 0.45, t) + 0.65 * ss(0.5, 0.85, t);
+        const kick = t > 0.85 ? 0.1 * Math.exp(-((t - 0.85) % BEAT) / BEAT * 5) : 0;
+        return (up + kick) * (1 - 0.2 * ss(2.1, 2.6, t));
+      }
+      function renderAt(time) {
+        const t = Math.min(DUR, Math.max(0, time));
+        gl.uniform1f(uPhase, (t / RING_CYCLE) % 1);
+        gl.uniform1f(uAmp, ampAt(t) * 0.92);
+        gl.uniform1f(uReach, 330.0 + 900.0 * (1 - Math.pow(1 - ss(0.1, 0.85, t), 1.6)));
+        gl.uniform1f(uSoft, 1.0 + 0.9 * (1 - ss(0.25, 0.85, t)));
+        gl.uniform1f(uFrame, Math.round(t * 30));
+        gl.uniform1f(uT, t);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.finish();
+      }
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+
+      // ---------- GSAP: logo draw -> fill -> gradient shift -> blur out -> title ----------
+      const LEN = Math.ceil(2 * Math.PI * 196) + 2;
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: "none", onUpdate: () => renderAt(clock.t) }, 0);
+      // 1. grey outline draws clockwise from lower left, like a loader (0.12 -> 0.5)
+      tl.fromTo("#outline", { attr: { "stroke-dasharray": LEN, "stroke-dashoffset": LEN }, opacity: 0.9 },
+        { attr: { "stroke-dashoffset": 0 }, duration: 0.38, ease: "power1.inOut" }, 0.12);
+      tl.set("#disc", { opacity: 0 }, 0);
+      tl.set("#sweep", { opacity: 0, x: 330, y: 330 }, 0);
+      // 2. disc floods in pale and blurry (0.5), warms through pale lime to yellow (0.73), sharpens by 0.85
+      tl.fromTo("#disc", { opacity: 0, filter: "blur(16px)", scale: 0.96 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.35, ease: "power2.out", immediateRender: false }, 0.5);
+      tl.to("#outline", { opacity: 0, duration: 0.12 }, 0.52);
+      tl.fromTo("#disc", { backgroundColor: "#c3dbd6" }, { backgroundColor: "#f7b844", duration: 0.22, ease: "none", immediateRender: false }, 0.52);
+      tl.fromTo("#mark", { opacity: 0.35 }, { opacity: 1, duration: 0.25 }, 0.55);
+      // 3. the green to purple band sweeps in from the lower right (0.74) and keeps creeping up while it holds
+      tl.fromTo("#sweep", { x: 330, y: 330, opacity: 0 }, { x: 110, y: 110, opacity: 1, duration: 0.2, ease: "power2.out", immediateRender: false }, 0.72);
+      tl.to("#sweep", { x: -50, y: -50, duration: 1.2, ease: "sine.inOut" }, 0.92);
+      // 4. badge dims, blurs and goes (2.05 -> 2.3)
+      tl.fromTo("#badge", { filter: "blur(0px)", opacity: 1 }, { filter: "blur(12px)", opacity: 0.45, scale: 1.03, duration: 0.15, ease: "power2.in", immediateRender: false }, 2.05);
+      tl.to("#badge", { opacity: 0, duration: 0.12, ease: "power1.in" }, 2.2);
+      // 5. headline rises in from blur, dim to lavender (2.3 -> 2.7), then holds
+      tl.fromTo("#title-line", { opacity: 0, y: 22, filter: "blur(6px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 2.3);
+      renderAt(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

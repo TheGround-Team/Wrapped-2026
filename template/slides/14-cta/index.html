@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <script src="assets/js/recap.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/Archivo.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1350px; overflow: hidden; background: #1b1b1b; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #1b1b1b; font-family: "Archivo", sans-serif; }
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; overflow: hidden; }
+      /* intro: purple wash top and bottom, props clustered top and bottom, headline in the middle */
+      #introBg { background: radial-gradient(ellipse 90% 34% at 50% 0%, #5a3fe0 0%, rgba(90,63,224,.35) 55%, rgba(27,27,27,0) 100%), radial-gradient(ellipse 90% 30% at 50% 100%, #6b4cf0 0%, rgba(107,76,240,.4) 55%, rgba(27,27,27,0) 100%), #1b1b1b; }
+      .prop { position: absolute; }
+      .prop img { display: block; width: 100%; height: auto; }
+      #pr0 { left: 40px; top: 70px; width: 400px; } #pr1 { left: 560px; top: 40px; width: 470px; }
+      #pr2 { left: 70px; top: 880px; width: 170px; } #pr3 { left: 300px; top: 950px; width: 380px; } #pr4 { left: 760px; top: 820px; width: 230px; }
+      #obj { position: absolute; left: 240px; top: 330px; width: 600px; height: 620px; display: flex; align-items: center; justify-content: center; }
+      #obj img { max-width: 600px; max-height: 620px; filter: drop-shadow(0 40px 60px rgba(10,6,40,.6)); }
+      #logo { display: flex; align-items: center; justify-content: center; font-stretch: 112%; font-weight: 900; font-size: 40px; color: #c9c0ff; }
+      #logo img { max-width: 320px; max-height: 60px; }
+      #q { position: absolute; left: 0; right: 0; top: 545px; text-align: center; }
+      #q-h { display: block; font-stretch: 125%; font-weight: 800; font-size: 56px; line-height: 1.08; letter-spacing: -0.02em; color: #a497f7; }
+      #q-s { display: block; margin-top: 22px; font-weight: 500; font-size: 26px; color: #cfc9ff; }
+      /* reveal: dark, a soft violet glow behind the object */
+      #glow { position: absolute; left: 140px; top: 330px; width: 800px; height: 760px; border-radius: 50%; background: radial-gradient(closest-side, rgba(150,110,255,.85), rgba(110,70,240,.45) 45%, rgba(27,27,27,0) 100%); filter: blur(20px); }
+      #wash { background: radial-gradient(ellipse 110% 26% at 50% 0%, rgba(92,64,230,.85), rgba(27,27,27,0) 100%), radial-gradient(ellipse 110% 30% at 50% 100%, rgba(92,64,230,.7), rgba(27,27,27,0) 100%); }
+      #h { position: absolute; left: 0; right: 0; top: 150px; text-align: center; }
+      #h-s { display: block; font-stretch: 112%; font-weight: 700; font-size: 30px; color: #a497f7; }
+      #h-b { display: block; margin-top: 14px; font-stretch: 125%; font-weight: 900; font-size: 78px; line-height: 1.02; letter-spacing: -0.02em; color: #b3a8ff; }
+      #p { position: absolute; left: 130px; right: 130px; top: 1012px; text-align: center; font-weight: 500; font-size: 27px; line-height: 1.4; color: #ded9ff; }
+      #p b { color: #fff; font-weight: 700; }
+      #url { position: absolute; left: 0; right: 0; top: 1170px; text-align: center; }
+      #url b { display: inline-block; padding: 20px 46px; border-radius: 999px; background: #ffffff; color: #14140f; font-stretch: 112%; font-weight: 800; font-size: 34px; letter-spacing: -0.01em; }
+      #logo { position: absolute; left: 380px; top: 1275px; width: 320px; height: 49px; }
+      #logo svg { width: 100%; height: 100%; overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="9" data-width="1080" data-height="1350">
+      <div id="intro" class="full clip" data-start="0" data-duration="2.75" data-track-index="1">
+        <div id="introBg" class="full"></div>
+        <div id="pr0" class="prop"></div>
+        <div id="pr1" class="prop"></div>
+        <div id="pr2" class="prop"></div>
+        <div id="pr3" class="prop"></div>
+        <div id="pr4" class="prop"></div>
+        <div id="q"><span id="q-h"></span><span id="q-s"></span></div>
+      </div>
+      <div id="reveal" class="full clip" data-start="2.75" data-duration="6.25" data-track-index="2">
+        <div id="wash" class="full"></div>
+        <div id="glow"></div>
+        <div id="obj"></div>
+        <div id="h"><span id="h-s"></span><span id="h-b"></span></div>
+        <div id="p"></div>
+        <div id="url"><b></b></div>
+        <div id="logo"></div>
+      </div>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id); const setH = (id, h) => { const e = $(id); if (e) e.innerHTML = h; };
+      const C = RECAP.cta;
+      setH("q-h", C.intro); setH("q-s", C.introSub); setH("h-s", C.kicker); setH("h-b", C.headline); setH("p", C.body);
+      $("url").querySelector("b").textContent = C.url;
+      setH("logo", C.logo ? `<img src="${C.logo}" alt="">` : (C.logoText || ""));
+      (C.props || []).slice(0, 5).forEach((src, i) => setH("pr" + i, `<img src="${src}" alt="">`));
+      const BLENDER = C.mode === "blender";      // Blender box sequence composited on top: hide the 2D object
+      if (!BLENDER && C.object) setH("obj", `<img src="${C.object}" alt="">`);
+      const tl = gsap.timeline({ paused: true });
+      // intro: props drift, headline then subline
+      [["#pr0", -8, 6], ["#pr1", 10, -5], ["#pr2", -6, 7], ["#pr3", 8, -5], ["#pr4", -10, 8]].forEach(([id, dy, r], i) => {
+        tl.fromTo(id, { opacity: 0, scale: 0.85, y: 30, rotation: 0 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "back.out(1.6)" }, 0.05 * i);
+        tl.to(id, { y: dy, rotation: r, duration: 2.1, ease: "sine.inOut" }, 0.6);
+      });
+      tl.fromTo("#q-h", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5 }, 0.35);
+      tl.fromTo("#q-s", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.95);
+      tl.to("#intro", { opacity: 0, duration: 0.25 }, 2.5);
+      // reveal: glow swells (box arrives from the overlay), wash lifts when the shoes pop
+      tl.fromTo("#glow", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power2.out" }, 2.75);
+      tl.fromTo("#wash", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 4.9);
+      // 2D object (no Blender): rises out of the glow with an overshoot where the lid would open (4.67), floats, settles up
+      if (!BLENDER) {
+        tl.fromTo("#obj", { opacity: 0, y: 260, scale: 0.6, filter: "blur(10px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.7, ease: "back.out(1.7)" }, 4.6);
+        tl.to("#obj", { y: -14, rotation: -2, duration: 1.2, ease: "sine.inOut" }, 5.3);
+        tl.to("#obj", { y: 40, scale: 0.82, duration: 0.6, ease: "power2.inOut" }, 5.7);
+      }
+      tl.to("#glow", { scale: 0.85, opacity: 0.7, duration: 0.8 }, 5.2);
+      tl.fromTo("#h", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 5.85);
+      tl.fromTo("#p", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 6.35);
+      tl.fromTo("#url", { opacity: 0, y: 14, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 6.7);
+      tl.fromTo("#logo", { opacity: 0 }, { opacity: 0.9, duration: 0.5 }, 7.0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
